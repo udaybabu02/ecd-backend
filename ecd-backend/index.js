@@ -15,6 +15,18 @@ app.use(express.json());
 
 const upload = multer({ dest: "uploads/" });
 
+// 1. DATABASE CONNECTION WITH SSL ADDED FOR NEON CLOUD
+// 1. SMART DATABASE CONNECTION
+const pool = new Pool({
+  user: process.env.DB_USER,
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  password: process.env.DB_PASSWORD,
+  port: process.env.DB_PORT,
+  // If the host is your local computer, turn SSL off. Otherwise, turn it on for the cloud!
+  ssl: process.env.DB_HOST === 'localhost' ? false : { rejectUnauthorized: false }
+});
+
 async function runSchema() {
   const client = await pool.connect();
   try {
@@ -27,14 +39,6 @@ async function runSchema() {
     client.release();
   }
 }
-
-const pool = new Pool({
-  user: process.env.DB_USER,
-  host: process.env.DB_HOST,
-  database: process.env.DB_NAME,
-  password: process.env.DB_PASSWORD,
-  port: process.env.DB_PORT,
-});
 
 function findSheetByColumns(workbook, requiredColumns) {
   const safeRequired = requiredColumns.map(c => c.toLowerCase().trim());
